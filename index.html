@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820"><title>INFECCIÓN FPS</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%;background:#18252b}#hud{position:fixed;inset:10px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:bold;text-shadow:0 2px 4px #000}#hud span{background:#101820bb;padding:8px 10px;border:1px solid #ffffff33;border-radius:8px}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#071015dd;text-align:center;padding:24px}#panel{max-width:440px;background:#17252ddd;border:1px solid #5c7780;border-radius:18px;padding:26px;box-shadow:0 15px 50px #000}h1{letter-spacing:3px;color:#8ee6a2;margin:0 0 8px}p{line-height:1.5;color:#d0dcdf}button{border:0;border-radius:12px;padding:14px 24px;background:#8ee6a2;color:#102019;font-size:17px;font-weight:bold}#controls{position:fixed;inset:auto 0 18px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}#stick{width:118px;height:118px;border-radius:50%;border:2px solid #ffffff77;background:#ffffff18;position:relative;pointer-events:auto;touch-action:none}#nub{position:absolute;width:48px;height:48px;border-radius:50%;background:#8ee6a2bb;left:33px;top:33px}#fire{width:84px;height:84px;border-radius:50%;background:#d9534f;color:white;pointer-events:auto;touch-action:none}#hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:#ffffff99;pointer-events:none}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="hud"><span id="hp">VIDA 100</span><span id="kills">BAJAS 0</span><span id="clock">08:00</span></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><button id="fire">FUEGO</button></div><div id="hint">Joystick: moverse · Deslizá la pantalla: girar · FUEGO: disparar</div>
+<div id="overlay"><div id="panel"><h1>INFECCIÓN FPS</h1><p>Sobreviví a la oleada de infectados durante 8 minutos. Apuntá girando la cámara y dispará antes de que se acerquen.</p><button id="start">INICIAR PARTIDA</button></div></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d'),overlay=document.getElementById('overlay'),start=document.getElementById('start'),hpEl=document.getElementById('hp'),killsEl=document.getElementById('kills'),clockEl=document.getElementById('clock'),stick=document.getElementById('stick'),nub=document.getElementById('nub'),fire=document.getElementById('fire');
+let W,H,dpr,playing=false,last=0,elapsed=0,kills=0,hp=100,angle=0,px=8,py=8,moveX=0,moveY=0,drag=false,lastX=0,shotFlash=0;
+const map=['1111111111111111','1000000000000001','1000100001000001','1000100001000001','1000000000000001','1000011000000001','1000000000000001','1000000000000001','1000000000000001','1000000000000001','1000000000000001','1000000000000001','1000000000000001','1111111111111111'];
+let zombies=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function wall(x,y){return (map[Math.floor(y)]||'1')[Math.floor(x)]!=='0'}
+function spawn(){let x,y;do{x=1+Math.random()*14;y=1+Math.random()*12}while(wall(x,y)||Math.hypot(x-px,y-py)<4);zombies.push({x,y,hp:2,speed:.55+Math.random()*.25})}
+function reset(){px=8;py=8;angle=0;elapsed=0;kills=0;hp=100;zombies=[];for(let i=0;i<7;i++)spawn();updateHud()}
+function updateHud(){hpEl.textContent='VIDA '+Math.max(0,Math.ceil(hp));killsEl.textContent='BAJAS '+kills;let t=Math.max(0,480-elapsed);clockEl.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function end(msg){playing=false;overlay.style.display='grid';document.querySelector('#panel p').textContent=msg+' · Bajas: '+kills;start.textContent='JUGAR DE NUEVO'}
+start.onclick=()=>{reset();playing=true;last=performance.now();overlay.style.display='none';requestAnimationFrame(loop)};
+function cast(a){let d=0;while(d<22){d+=.025;let x=px+Math.cos(a)*d,y=py+Math.sin(a)*d;if(wall(x,y))return d}return 22}
+function shoot(){if(!playing)return;shotFlash=.08;let best=null,bd=99;for(const z of zombies){let dx=z.x-px,dy=z.y-py,dist=Math.hypot(dx,dy),diff=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));if(Math.abs(diff)<.13&&dist<bd&&cast(angle)>=dist-.25){best=z;bd=dist}}if(best){best.hp--;if(best.hp<=0){zombies.splice(zombies.indexOf(best),1);kills++;if(zombies.length<12)spawn()}}}
+fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joy(e)});
+stick.addEventListener('pointermove',e=>{if(e.buttons)joy(e)});
+function joy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=Math.min(1,len/42);moveX=dx/(len||1)*m;moveY=dy/(len||1)*m;nub.style.transform='translate('+moveX*34+'px,'+moveY*34+'px)'}
+function stopJoy(){moveX=moveY=0;nub.style.transform=''}stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
+c.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});c.addEventListener('pointermove',e=>{if(drag){angle+=(e.clientX-lastX)*.006;lastX=e.clientX}});c.addEventListener('pointerup',()=>drag=false);c.addEventListener('pointercancel',()=>drag=false);
+addEventListener('keydown',e=>{if(e.code==='Space')shoot();if(e.key==='ArrowLeft')angle-=.08;if(e.key==='ArrowRight')angle+=.08});
+function update(dt){elapsed+=dt;let speed=3.1*dt,forward=-moveY,side=moveX;let nx=px+(Math.cos(angle)*forward-Math.sin(angle)*side)*speed,ny=py+(Math.sin(angle)*forward+Math.cos(angle)*side)*speed;if(!wall(nx,py))px=nx;if(!wall(px,ny))py=ny;
+for(const z of zombies){let dx=px-z.x,dy=py-z.y,d=Math.hypot(dx,dy)||1;if(d>.55){let vx=dx/d*z.speed*dt,vy=dy/d*z.speed*dt;if(!wall(z.x+vx,z.y))z.x+=vx;if(!wall(z.x,z.y+vy))z.y+=vy}else{hp-=18*dt}}
+if(zombies.length<10&&Math.random()<dt*.3)spawn();if(hp<=0){updateHud();end('Fuiste infectado');return}if(elapsed>=480){updateHud();end('¡Sobreviviste!');return}updateHud()}
+function draw(){ctx.fillStyle='#17252b';ctx.fillRect(0,0,W,H);ctx.fillStyle='#263b3d';ctx.fillRect(0,H/2,W,H/2);ctx.fillStyle='#34494b';ctx.fillRect(0,0,W,H/2);
+let rays=Math.ceil(W/3),depth=[];for(let i=0;i<rays;i++){let a=angle+(i/rays-.5)*1.15,dist=cast(a),h=Math.min(H,H/(dist*.72)),shade=Math.max(35,150-dist*8);ctx.fillStyle='rgb('+Math.floor(shade*.65)+','+shade+','+Math.floor(shade*.75)+')';ctx.fillRect(i*3,(H-h)/2,4,h);depth[i]=dist}
+let visible=zombies.map(z=>{let dx=z.x-px,dy=z.y-py,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));return{z,d,diff}}).filter(o=>Math.abs(o.diff)<.8).sort((a,b)=>b.d-a.d);
+for(const o of visible){let sx=(.5+o.diff/1.15)*W,sz=Math.min(H*.7,H/(o.d*.8)),col=Math.max(0,Math.min(rays-1,Math.floor(sx/W*rays)));if(o.d>depth[col]+.2)continue;ctx.fillStyle='#416c49';ctx.beginPath();ctx.arc(sx,H/2-sz*.25,sz*.18,0,Math.PI*2);ctx.fill();ctx.fillRect(sx-sz*.13,H/2-sz*.12,sz*.26,sz*.55);ctx.fillStyle='#d8e4b1';ctx.fillRect(sx-sz*.07,H/2-sz*.3,sz*.045,sz*.035);ctx.fillRect(sx+sz*.025,H/2-sz*.3,sz*.045,sz*.035)}
+ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2-10,H/2);ctx.lineTo(W/2+10,H/2);ctx.moveTo(W/2,H/2-10);ctx.lineTo(W/2,H/2+10);ctx.stroke();if(shotFlash>0){ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(W/2,H/2,18,0,7);ctx.fill()} }
+function loop(now){if(!playing)return;let dt=Math.min(.05,(now-last)/1000);last=now;update(dt);shotFlash-=dt;draw();if(playing)requestAnimationFrame(loop)}
+reset();draw();
+})();
+</script></body></html>
