@@ -81,7 +81,7 @@ namespace InfeccionFPS.EditorTools
             new GameObject("GameManager").AddComponent<GameManager>();
             BuildUI(player,rifle,ph);
             string scenePath="Assets/Scenes/OperationZero.unity";EditorSceneManager.SaveScene(scene,scenePath);EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(scenePath,true)};AssetDatabase.SaveAssets();
-            EditorUtility.DisplayDialog("INFECCIÓN FPS","Scene generated as a graybox gameplay test. Replace placeholder soldier, infected, rifle and environment geometry with licensed rigged assets before release.","OK");
+            if (Application.isBatchMode) Debug.Log("INFECCIÓN FPS: scene generated as a graybox gameplay test."); else EditorUtility.DisplayDialog("INFECCIÓN FPS","Scene generated as a graybox gameplay test. Replace placeholder soldier, infected, rifle and environment geometry with licensed rigged assets before release.","OK");
         }
 
         static void BuildUI(FPSPlayerController player,AssaultRifle rifle,PlayerHealth health)
