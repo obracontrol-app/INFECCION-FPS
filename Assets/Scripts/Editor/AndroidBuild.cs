@@ -16,8 +16,21 @@ namespace InfeccionFPS.EditorTools
                 .Select(scene => scene.path)
                 .ToArray();
 
+            // CI runners start from a clean checkout. Generate the playable scene
+            // automatically when no scene has been committed to Build Settings.
             if (scenes.Length == 0)
-                throw new System.Exception("No enabled scenes in Build Settings. Generate Operation Zero first.");
+            {
+                OperationZeroBuilder.Build();
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                scenes = EditorBuildSettings.scenes
+                    .Where(scene => scene.enabled)
+                    .Select(scene => scene.path)
+                    .ToArray();
+            }
+
+            if (scenes.Length == 0)
+                throw new System.Exception("Operation Zero scene generation failed; no enabled scenes were produced.");
 
             PlayerSettings.productName = "INFECCIÓN FPS";
             PlayerSettings.companyName = "INFECCIÓN FPS";
