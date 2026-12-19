@@ -6,7 +6,7 @@ namespace InfeccionFPS {
   [SerializeField]int startingWave=1,enemiesPerWave=6;[SerializeField]float timeBetweenWaves=5f;
   public int Wave{get;private set;}public int Kills{get;private set;}public int RemainingEnemies{get;private set;}public bool IsGameOver{get;private set;}public bool IsWaveActive{get;private set;}
   public event System.Action<int,int,int> OnHudChanged;public event System.Action OnGameOver;float nextWaveAt;
-  void Awake(){if(Instance!=null&&Instance!=this){Destroy(gameObject);return;}Instance=this;Wave=Mathf.Max(1,startingWave);}
+  void Awake(){if(Instance!=null&&Instance!=this){Destroy(gameObject);return;}Instance=this;Wave=Mathf.Max(0,startingWave-1);}
   void Start(){BeginWave();}
   void Update(){if(IsGameOver||IsWaveActive||Time.time<nextWaveAt)return;BeginWave();}
   public void RegisterSpawn(){RemainingEnemies++;IsWaveActive=true;NotifyHud();}
