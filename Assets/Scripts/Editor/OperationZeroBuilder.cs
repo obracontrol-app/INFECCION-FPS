@@ -92,7 +92,7 @@ namespace InfeccionFPS.EditorTools
             var look=Panel(c.transform,"LookTouchArea",new Vector2(.72f,.52f),new Vector2(800,900),new Color(1,1,1,.01f));Ref(look.AddComponent<MobileTouchLook>(),"player",player);
             var fire=Button(c.transform,"FIRE",new Vector2(.88f,.23f),new Vector2(150,150));Ref(fire.AddComponent<HoldFireButton>(),"rifle",rifle);
             AddButton(c.transform,"RELOAD",new Vector2(.88f,.43f),new Vector2(130,60),()=>rifle.Reload());
-            AddButton(c.transform,"SPRINT",new Vector2(.23f,.38f),new Vector2(130,60),()=>player.SetSprint(true));
+            var sprint=Button(c.transform,"SPRINT",new Vector2(.23f,.38f),new Vector2(130,60));Ref(sprint.AddComponent<MobileHoldSprint>(),"player",player);
             AddButton(c.transform,"CROUCH",new Vector2(.73f,.12f),new Vector2(130,60),()=>player.ToggleCrouch());
             AddButton(c.transform,"JUMP",new Vector2(.74f,.25f),new Vector2(110,60),()=>player.Jump());
             var holder=new GameObject("HUD_Labels").transform;holder.SetParent(c.transform,false);var w=Label(holder,"WAVE 1",new Vector2(.5f,.94f));var k=Label(holder,"KILLS 0",new Vector2(.5f,.89f));var a=Label(holder,"30 / 150",new Vector2(.88f,.08f));var h=Label(holder,"HP 100",new Vector2(.12f,.08f));var display=holder.gameObject.AddComponent<MobileHudDisplay>();Ref(display,"waveText",w);Ref(display,"killsText",k);Ref(display,"ammoText",a);Ref(display,"healthText",h);Ref(display,"rifle",rifle);Ref(display,"playerHealth",health);
