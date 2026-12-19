@@ -1,0 +1,46 @@
+name: Build INFECCIÓN FPS Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - unity-mobile-production
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Unity Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          targetPlatform: Android
+          buildMethod: InfeccionFPS.EditorTools.AndroidBuild.BuildAndroidApk
+          buildsPath: artifacts
+          buildName: INFECCION-FPS
+          versioning: Semantic
+          androidAppBundle: false
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: INFECCION-FPS-Android-APK
+          path: Build/Android/INFECCION-FPS.apk
+          if-no-files-found: error
+          retention-days: 14
