@@ -39,8 +39,22 @@ namespace InfeccionFPS.EditorTools
             var barrel=GameObject.CreatePrimitive(PrimitiveType.Cylinder);barrel.transform.SetParent(weapon.transform,false);barrel.transform.localScale=new Vector3(.025f,.32f,.025f);barrel.transform.localRotation=Quaternion.Euler(90,0,0);barrel.transform.localPosition=new Vector3(0,.02f,.5f);barrel.GetComponent<Renderer>().sharedMaterial=dark;Object.DestroyImmediate(barrel.GetComponent<Collider>());
             var rifle=weapon.AddComponent<AssaultRifle>();Ref(rifle,"aimCamera",cam);Ref(rifle,"weaponRoot",weapon.transform);
 
-            var enemy=GameObject.CreatePrimitive(PrimitiveType.Capsule);enemy.name="Infected_Graybox";enemy.transform.position=new Vector3(0,-100,0);enemy.GetComponent<Renderer>().sharedMaterial=dark;enemy.AddComponent<NavMeshAgent>().speed=3.6f;enemy.AddComponent<EnemyHealth>();enemy.AddComponent<InfectedAI>();
-            var prefab=PrefabUtility.SaveAsPrefabAsset(enemy,"Assets/Prefabs/Infected_Graybox.prefab");Object.DestroyImmediate(enemy);
+            // Prefer a licensed, rigged production character when the project owner imports one.
+            // Expected location: Assets/Resources/Characters/Infected/Infected_Character.prefab
+            GameObject importedInfected=Resources.Load<GameObject>("Characters/Infected/Infected_Character");
+            GameObject enemy;
+            if(importedInfected!=null){
+                enemy=(GameObject)PrefabUtility.InstantiatePrefab(importedInfected);
+                enemy.name="Infected_Production";enemy.transform.position=new Vector3(0,-100,0);
+                if(enemy.GetComponent<NavMeshAgent>()==null)enemy.AddComponent<NavMeshAgent>();
+                enemy.GetComponent<NavMeshAgent>().speed=3.6f;
+                if(enemy.GetComponent<EnemyHealth>()==null)enemy.AddComponent<EnemyHealth>();
+                if(enemy.GetComponent<InfectedAI>()==null)enemy.AddComponent<InfectedAI>();
+            }else{
+                enemy=GameObject.CreatePrimitive(PrimitiveType.Capsule);enemy.name="Infected_Graybox";enemy.transform.position=new Vector3(0,-100,0);enemy.GetComponent<Renderer>().sharedMaterial=dark;enemy.AddComponent<NavMeshAgent>().speed=3.6f;enemy.AddComponent<EnemyHealth>();enemy.AddComponent<InfectedAI>();
+                Debug.LogWarning("Production infected prefab missing. Import a licensed rigged model to Assets/Resources/Characters/Infected/Infected_Character.prefab.");
+            }
+            var prefab=PrefabUtility.SaveAsPrefabAsset(enemy,importedInfected!=null?"Assets/Prefabs/Infected_Production.prefab":"Assets/Prefabs/Infected_Graybox.prefab");Object.DestroyImmediate(enemy);
             var spawnerObj=new GameObject("EnemySpawner");var spawner=spawnerObj.AddComponent<EnemySpawner>();var spawn=new Transform[8];
             for(int i=0;i<spawn.Length;i++){var p=new GameObject("Spawn_"+i).transform;p.position=new Vector3(Mathf.Cos(i*Mathf.PI/4)*34,0,Mathf.Sin(i*Mathf.PI/4)*34);spawn[i]=p;}
             Ref(spawner,"infectedPrefab",prefab);ArrayRef(spawner,"spawnPoints",spawn);
