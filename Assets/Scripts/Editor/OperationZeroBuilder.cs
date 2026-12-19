@@ -34,9 +34,18 @@ namespace InfeccionFPS.EditorTools
             var pivot=new GameObject("CameraPivot").transform;pivot.SetParent(player.transform,false);pivot.localPosition=new Vector3(0,1.55f,0);
             var camObj=new GameObject("Main Camera");camObj.tag="MainCamera";camObj.transform.SetParent(pivot,false);var cam=camObj.AddComponent<Camera>();cam.fieldOfView=78;camObj.AddComponent<AudioListener>();
             var fps=player.AddComponent<FPSPlayerController>();Ref(fps,"cameraPivot",pivot);Ref(fps,"playerCamera",cam);
-            var weapon=new GameObject("Rifle_Prototype");weapon.transform.SetParent(camObj.transform,false);weapon.transform.localPosition=new Vector3(.28f,-.24f,.55f);
-            var receiver=GameObject.CreatePrimitive(PrimitiveType.Cube);receiver.transform.SetParent(weapon.transform,false);receiver.transform.localScale=new Vector3(.14f,.13f,.62f);receiver.GetComponent<Renderer>().sharedMaterial=dark;Object.DestroyImmediate(receiver.GetComponent<Collider>());
-            var barrel=GameObject.CreatePrimitive(PrimitiveType.Cylinder);barrel.transform.SetParent(weapon.transform,false);barrel.transform.localScale=new Vector3(.025f,.32f,.025f);barrel.transform.localRotation=Quaternion.Euler(90,0,0);barrel.transform.localPosition=new Vector3(0,.02f,.5f);barrel.GetComponent<Renderer>().sharedMaterial=dark;Object.DestroyImmediate(barrel.GetComponent<Collider>());
+            // Production weapon hook: place a licensed, first-person rifle prefab in Resources.
+            // Expected path: Assets/Resources/Weapons/FirstPersonRifle.prefab
+            var importedWeapon=Resources.Load<GameObject>("Weapons/FirstPersonRifle");
+            var weapon=new GameObject(importedWeapon!=null?"Rifle_Production":"Rifle_Prototype");weapon.transform.SetParent(camObj.transform,false);weapon.transform.localPosition=new Vector3(.28f,-.24f,.55f);
+            if(importedWeapon!=null){
+                var model=PrefabUtility.InstantiatePrefab(importedWeapon,weapon.transform) as GameObject;
+                model.transform.localPosition=Vector3.zero;model.transform.localRotation=Quaternion.identity;model.transform.localScale=Vector3.one;
+            }else{
+                var receiver=GameObject.CreatePrimitive(PrimitiveType.Cube);receiver.transform.SetParent(weapon.transform,false);receiver.transform.localScale=new Vector3(.14f,.13f,.62f);receiver.GetComponent<Renderer>().sharedMaterial=dark;Object.DestroyImmediate(receiver.GetComponent<Collider>());
+                var barrel=GameObject.CreatePrimitive(PrimitiveType.Cylinder);barrel.transform.SetParent(weapon.transform,false);barrel.transform.localScale=new Vector3(.025f,.32f,.025f);barrel.transform.localRotation=Quaternion.Euler(90,0,0);barrel.transform.localPosition=new Vector3(0,.02f,.5f);barrel.GetComponent<Renderer>().sharedMaterial=dark;Object.DestroyImmediate(barrel.GetComponent<Collider>());
+                Debug.LogWarning("Production rifle prefab missing. Import a licensed first-person rifle model to Assets/Resources/Weapons/FirstPersonRifle.prefab.");
+            }
             var rifle=weapon.AddComponent<AssaultRifle>();Ref(rifle,"aimCamera",cam);Ref(rifle,"weaponRoot",weapon.transform);
 
             // Prefer a licensed, rigged production character when the project owner imports one.
