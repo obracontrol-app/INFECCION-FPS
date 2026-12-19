@@ -2,12 +2,11 @@ using UnityEngine;using UnityEngine.AI;
 namespace InfeccionFPS {
  [RequireComponent(typeof(NavMeshAgent))]
  public sealed class InfectedAI:MonoBehaviour {
-  [SerializeField]float detectionRange=24,attackRange=1.65f,attackDamage=12,attackCooldown=1.15f;[SerializeField]Animator animator;NavMeshAgent agent;Transform target;float nextAttack;EnemyHealth health;
+  [SerializeField]float detectionRange=24f,attackRange=1.65f,attackDamage=12f,attackCooldown=1.15f;[SerializeField]Animator animator;
+  NavMeshAgent agent;Transform target;float nextAttack;EnemyHealth health;
   void Awake(){agent=GetComponent<NavMeshAgent>();health=GetComponent<EnemyHealth>();if(animator==null)animator=GetComponentInChildren<Animator>();}
-  void Start(){var p=GameObject.FindGameObjectWithTag("Player");if(p!=null)target=p.transform;}
-  void Update(){if(health!=null&&health.IsDead)return;if(target==null||Vector3.Distance(transform.position,target.position)>detectionRange){if(animator!=null)animator.SetFloat("Speed",0);return;}float d=Vector3.Distance(transform.position,target.position);
-   if(d>attackRange){agent.isStopped=false;agent.SetDestination(target.position);if(animator!=null)animator.SetFloat("Speed",agent.velocity.magnitude);}
-   else{agent.isStopped=true;Vector3 face=target.position-transform.position;face.y=0;if(face.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(face),Time.deltaTime*8);if(animator!=null){animator.SetFloat("Speed",0);animator.SetTrigger("Attack");}if(Time.time>=nextAttack){nextAttack=Time.time+attackCooldown;var ph=target.GetComponent<PlayerHealth>();if(ph!=null)ph.TakeDamage(attackDamage);}}
-  }
+  void Start(){var p=GameObject.FindGameObjectWithTag("Player");if(p!=null)target=p.transform;else Debug.LogError("Player tag is missing.");}
+  void Update(){if((health!=null&&health.IsDead)||target==null||!agent.enabled)return;float d=Vector3.Distance(transform.position,target.position);if(d>detectionRange){agent.isStopped=true;SetSpeed(0);return;}if(d>attackRange){agent.isStopped=false;if(agent.isOnNavMesh)agent.SetDestination(target.position);SetSpeed(agent.velocity.magnitude);return;}agent.isStopped=true;SetSpeed(0);Vector3 dir=target.position-transform.position;dir.y=0;if(dir.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(dir),Time.deltaTime*8f);if(Time.time>=nextAttack){nextAttack=Time.time+attackCooldown;if(animator!=null)animator.SetTrigger("Attack");var ph=target.GetComponent<PlayerHealth>();if(ph!=null)ph.TakeDamage(attackDamage);}}
+  void SetSpeed(float v){if(animator!=null)animator.SetFloat("Speed",v);}
  }
 }
