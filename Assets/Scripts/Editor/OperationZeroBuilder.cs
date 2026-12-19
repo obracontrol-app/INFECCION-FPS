@@ -23,9 +23,19 @@ namespace InfeccionFPS.EditorTools
             Material dark=Mat("M_RustedSteel",new Color(.12f,.16f,.17f),.65f);
             Material sand=Mat("M_Sandbag",new Color(.38f,.32f,.23f),.9f);
 
-            var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Ground_OperationZero";ground.transform.localScale=new Vector3(12,1,12);ground.GetComponent<Renderer>().sharedMaterial=concrete;ground.isStatic=true;
-            for(int i=0;i<14;i++){var b=GameObject.CreatePrimitive(PrimitiveType.Cube);b.name="Ruined_Wall_"+i;b.transform.position=new Vector3((i%5-2)*14,Random.Range(1.5f,3f), (i/5-1)*22);b.transform.localScale=new Vector3(Random.Range(5,9),Random.Range(3,6),Random.Range(1.5f,3));b.transform.rotation=Quaternion.Euler(0,Random.Range(-15,15),0);b.GetComponent<Renderer>().sharedMaterial=concrete;b.isStatic=true;}
-            for(int i=0;i<22;i++){var o=GameObject.CreatePrimitive(i%2==0?PrimitiveType.Cube:PrimitiveType.Cylinder);o.name=i%2==0?"Concrete_Cover":"Oil_Drum";o.transform.position=new Vector3(Random.Range(-42,42),.6f,Random.Range(-42,42));o.transform.localScale=i%2==0?new Vector3(3.5f,1.2f,1.2f):new Vector3(.8f,1.2f,.8f);o.GetComponent<Renderer>().sharedMaterial=i%2==0?sand:dark;}
+            // Prefer a licensed modular production environment imported by the project owner.
+            // Expected path: Assets/Resources/Environments/OperationZero_Environment.prefab
+            var importedEnvironment=Resources.Load<GameObject>("Environments/OperationZero_Environment");
+            if(importedEnvironment!=null){
+                var environment=PrefabUtility.InstantiatePrefab(importedEnvironment) as GameObject;
+                environment.name="OperationZero_ProductionEnvironment";
+                Debug.Log("Loaded licensed Operation Zero production environment prefab.");
+            }else{
+                var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Ground_OperationZero";ground.transform.localScale=new Vector3(12,1,12);ground.GetComponent<Renderer>().sharedMaterial=concrete;ground.isStatic=true;
+                for(int i=0;i<14;i++){var b=GameObject.CreatePrimitive(PrimitiveType.Cube);b.name="Ruined_Wall_"+i;b.transform.position=new Vector3((i%5-2)*14,Random.Range(1.5f,3f), (i/5-1)*22);b.transform.localScale=new Vector3(Random.Range(5,9),Random.Range(3,6),Random.Range(1.5f,3));b.transform.rotation=Quaternion.Euler(0,Random.Range(-15,15),0);b.GetComponent<Renderer>().sharedMaterial=concrete;b.isStatic=true;}
+                for(int i=0;i<22;i++){var o=GameObject.CreatePrimitive(i%2==0?PrimitiveType.Cube:PrimitiveType.Cylinder);o.name=i%2==0?"Concrete_Cover":"Oil_Drum";o.transform.position=new Vector3(Random.Range(-42,42),.6f,Random.Range(-42,42));o.transform.localScale=i%2==0?new Vector3(3.5f,1.2f,1.2f):new Vector3(.8f,1.2f,.8f);o.GetComponent<Renderer>().sharedMaterial=i%2==0?sand:dark;}
+                Debug.LogWarning("Production environment missing. Import a licensed modular PBR environment to Assets/Resources/Environments/OperationZero_Environment.prefab.");
+            }
             var light=new GameObject("Directional_Sun").AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.15f;light.color=new Color(1,.83f,.7f);light.transform.rotation=Quaternion.Euler(42,-28,0);
 
             var player=new GameObject("Player");player.tag="Player";player.transform.position=new Vector3(0,1,-42);
