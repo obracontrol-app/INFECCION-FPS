@@ -79,6 +79,39 @@ for(let i=0;i<7;i++){
   cable.rotation.z=Math.PI/2;cable.position.set(x,4.1,-24.2);scene.add(cable);
 }
 
+ 
+// OPERATION ZERO: ruined urban combat zone dressing
+const ruinedConcrete=new THREE.MeshStandardMaterial({color:0x686a61,roughness:1});
+const exposedBrick=new THREE.MeshStandardMaterial({color:0x654c3e,roughness:1});
+const windowDark=new THREE.MeshStandardMaterial({color:0x111918,metalness:.12,roughness:.8});
+const sandbagMat=new THREE.MeshStandardMaterial({color:0x77765b,map:camoTex,roughness:1});
+const debrisMat=new THREE.MeshStandardMaterial({color:0x4b4d47,roughness:1});
+function ruinWall(x,z,w,h,d,rot=0){
+ const g=new THREE.Group();
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ruinedConcrete);slab.position.y=h/2;slab.castShadow=true;slab.receiveShadow=true;g.add(slab);
+ const brick=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.22,d+.025),exposedBrick);brick.position.set(0,h*.72,0);g.add(brick);
+ for(let k=0;k<3;k++){const crack=new THREE.Mesh(new THREE.BoxGeometry(.035,h*.45,.018),debrisMat);crack.position.set((k-1)*w*.22,h*.28,-d/2-.012);crack.rotation.z=(k-1)*.09;g.add(crack)}
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);obstacles.push({x,z,hx:w/2,hz:d/2,angle:rot,top:h});
+}
+ruinWall(-18,-4,7,3.8,.55,.08);ruinWall(18,5,6,3.2,.5,-.12);ruinWall(-3,-21,8,3.5,.55,0);ruinWall(12,20,7,3.4,.55,.12);
+function sandbag(x,z,rot=0){
+ const g=new THREE.Group();for(let row=0;row<2;row++)for(let n=0;n<4;n++){const b=new THREE.Mesh(new THREE.BoxGeometry(.86,.36,.48),sandbagMat);b.position.set((n-1.5)*.78,.2+row*.34+(n%2)*.04,0);b.rotation.y=(Math.random()-.5)*.08;b.castShadow=true;b.receiveShadow=true;g.add(b)}
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);obstacles.push({x,z,hx:1.7,hz:.55,angle:rot,top:.95});
+}
+sandbag(-8,2,.15);sandbag(7,2,-.2);sandbag(19,-12,Math.PI/2);sandbag(-19,12,Math.PI/2);
+function rubble(x,z,count=9){for(let n=0;n<count;n++){const geo=new THREE.BoxGeometry(.25+Math.random()*.65,.12+Math.random()*.28,.22+Math.random()*.5);const piece=new THREE.Mesh(geo,n%3?debrisMat:ruinedConcrete);piece.position.set(x+(Math.random()-.5)*2.8,.08+Math.random()*.12,z+(Math.random()-.5)*2.8);piece.rotation.set(Math.random()*.3,Math.random()*Math.PI,Math.random()*.3);piece.castShadow=true;piece.receiveShadow=true;scene.add(piece)}}
+rubble(-15,-10,14);rubble(14,10,14);rubble(0,-17,12);rubble(0,17,12);
+function wreckedVehicle(x,z,rot=0){
+ const g=new THREE.Group();
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(2.5,.72,4.1),new THREE.MeshStandardMaterial({color:0x454b42,metalness:.38,roughness:.82}));shell.position.y=.68;shell.castShadow=true;g.add(shell);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.05,.85,1.8),new THREE.MeshStandardMaterial({color:0x252d2b,metalness:.35,roughness:.5}));cabin.position.set(0,1.36,-.18);cabin.castShadow=true;g.add(cabin);
+ const glass=new THREE.MeshStandardMaterial({color:0x17201f,metalness:.3,roughness:.35});
+ for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,12),mats.rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.22,.42,1.15);g.add(wheel);const wheel2=wheel.clone();wheel2.position.z=-1.25;g.add(wheel2);const windowPane=new THREE.Mesh(new THREE.BoxGeometry(.025,.52,.72),glass);windowPane.position.set(side*1.04,1.38,-.18);g.add(windowPane)}
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(2.42,.08,1.35),rustMat);hood.position.set(0,1.08,1.25);hood.rotation.x=-.12;g.add(hood);
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);obstacles.push({x,z,hx:1.4,hz:2.15,angle:rot,top:1.8});
+}
+wreckedVehicle(-10,11,-.35);wreckedVehicle(10,-15,Math.PI*.8);
+
 // Player and first-person marker model
 const player={pos:new THREE.Vector3(0,0,18),yaw:Math.PI, pitch:0,health:100,ammo:30,reserve:180,score:0,alive:true};
 const playerBody=new THREE.Group();scene.add(playerBody);
